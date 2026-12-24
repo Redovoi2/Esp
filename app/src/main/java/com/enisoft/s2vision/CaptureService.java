@@ -60,7 +60,7 @@ public class CaptureService extends Service {
                 buf.get(px);
                 Detector.Box[] boxes = detector.detect(px, w, h, p.getRowStride());
                 overlay.setBoxes(boxes);
-                AimAccessibilityService.aimAtNearest(boxes, w, h);
+                // AimAccessibilityService.aimAtNearest(boxes, w, h);
             } finally { img.close(); }
         }, null);
         return START_STICKY;
