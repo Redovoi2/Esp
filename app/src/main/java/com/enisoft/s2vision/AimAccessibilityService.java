@@ -15,28 +15,30 @@ public class AimAccessibilityService extends AccessibilityService {
     public static void aimAtNearest(Detector.Box[] boxes, int sw, int sh) {
         if (instance == null || boxes.length == 0) return;
         long now = System.currentTimeMillis();
-        if (now - lastAim < 250) return; // мягкий кулдаун — 4 раза в секунду
+        if (now - lastAim < 90) return; // ~11 раз в секунду, резче
 
         float cx = sw * 0.5f, cy = sh * 0.5f;
         Detector.Box best = null;
         float bestD = 1e9f;
         for (Detector.Box b : boxes) {
+            // фильтр: рамка должна быть похожа на человека
+            if (b.h < b.w * 1.4f) continue;
             float dx = b.cx - cx, dy = b.cy - cy;
             float d = (float) Math.sqrt(dx * dx + dy * dy);
             if (d < bestD) { bestD = d; best = b; }
         }
-        // не трогаем прицел, если цель слишком далеко от центра
-        if (best == null || bestD > sw * 0.25f) return;
+        // радиус захвата шире, но не весь экран
+        if (best == null || bestD > sw * 0.38f) return;
 
-        // мягкий свайп: только 30% от расстояния к цели
-        float tx = cx + (best.cx - cx) * 0.3f;
-        float ty = cy + (best.cy - cy) * 0.3f;
+        // сильная подводка: 85% от расстояния к цели
+        float tx = cx + (best.cx - cx) * 0.85f;
+        float ty = cy + (best.cy - cy) * 0.85f;
 
         Path p = new Path();
         p.moveTo(cx, cy);
         p.lineTo(tx, ty);
         GestureDescription.StrokeDescription stroke =
-                new GestureDescription.StrokeDescription(p, 0, 80);
+                new GestureDescription.StrokeDescription(p, 0, 45);
         GestureDescription gd = new GestureDescription.Builder().addStroke(stroke).build();
         instance.dispatchGesture(gd, null, null);
         lastAim = now;
