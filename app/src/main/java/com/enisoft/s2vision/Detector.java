@@ -68,10 +68,10 @@ public class Detector {
                 int bw = (maxX - minX + 1) * STEP;
                 int bh = (maxY - minY + 1) * STEP;
 
-                if (cnt < 45) continue;
-                if (bh < 60 || bh > h / 2) continue;
-                if (bh < bw * 1.3f) continue;
-                if (bw > w / 4) continue;
+                if (cnt < 60) continue;
+                if (bh < 80 || bh > h / 2.2f) continue;
+                if (bh < bw * 1.6f) continue;
+                if (bw > w / 5) continue;
 
                 Box b = new Box();
                 b.x = minX * STEP;
