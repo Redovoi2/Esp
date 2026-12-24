@@ -6,16 +6,14 @@ public class Detector {
         public float cx, cy;
     }
 
-    // Ищем тёмно-оливковую/сине-серую форму врага, исключая HUD
     private static final int STEP = 4;
 
     public Box[] detect(byte[] rgba, int w, int h, int stride) {
         int gw = w / STEP, gh = h / STEP;
         boolean[] mask = new boolean[gw * gh];
 
-        // Игнорируем верхнюю часть (киллфид, счёт) и нижнюю панель (статистика)
-        int topCut = (int) (h * 0.12f) / STEP;
-        int bottomCut = (int) (h * 0.72f) / STEP;
+        int topCut = (int) (h * 0.15f) / STEP;
+        int bottomCut = (int) (h * 0.68f) / STEP;
 
         for (int y = topCut; y < bottomCut; y++) {
             int row = (y * STEP) * stride;
@@ -26,9 +24,10 @@ public class Detector {
                 int g = rgba[idx + 1] & 0xFF;
                 int b = rgba[idx + 2] & 0xFF;
 
-                // Тёмно-оливковый шлем/броня и тёмно-синий рукав
-                boolean olive = (r >= 40 && r <= 110 && g >= 45 && g <= 110 && b >= 20 && b <= 70 && g >= r - 10);
-                boolean navy  = (r >= 25 && r <= 75 && g >= 30 && g <= 85 && b >= 50 && b <= 120 && b > r + 15);
+                // Узкая маска под оливковый шлем/броню
+                boolean olive = (r >= 55 && r <= 100 && g >= 60 && g <= 105 && b >= 25 && b <= 55 && g >= r + 5);
+                // Узкая маска под тёмно-синий рукав
+                boolean navy  = (r >= 30 && r <= 65 && g >= 40 && g <= 80 && b >= 65 && b <= 115 && b > r + 20);
 
                 if (olive || navy) {
                     mask[y * gw + x] = true;
@@ -66,14 +65,13 @@ public class Detector {
                     }
                 }
 
-                // Фильтры по пропорциям и размеру: фигура человека вытянута вверх
                 int bw = (maxX - minX + 1) * STEP;
                 int bh = (maxY - minY + 1) * STEP;
 
-                if (cnt < 35) continue;
-                if (bh < 40 || bh > h / 2) continue;
-                if (bh < bw * 1.1f) continue;  // выше, чем шире
-                if (bw > w / 3) continue;       // не весь экран
+                if (cnt < 45) continue;
+                if (bh < 60 || bh > h / 2) continue;
+                if (bh < bw * 1.3f) continue;
+                if (bw > w / 4) continue;
 
                 Box b = new Box();
                 b.x = minX * STEP;
